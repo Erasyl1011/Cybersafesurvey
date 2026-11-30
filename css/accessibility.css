@@ -1,0 +1,10 @@
+.honeytrap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+body.light{--green:#087d5b;--blue:#087e93;--danger:#b42331}
+.btn{background:linear-gradient(100deg,#55efa8,#7af4da)}
+.threat-btn:focus-visible,.game-button:focus-visible,.link-button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.centered-lead{text-align:center;margin-inline:auto}
+.centered-row{justify-content:center}
+.skip-row{margin-top:16px}
+.welcome-note{margin:20px 0 0}
+.score-denom{font-size:24px;color:var(--muted)}
+.result-thanks{font-size:15px}

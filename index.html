@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07121a">
+  <meta name="description" content="An anonymous student survey about recognizing online threats.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+  <title data-i18n="meta.title"></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="./assets/shield.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/accessibility.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#" data-i18n-aria="ui.brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 36"><path d="M16 2 29 7v9c0 8.6-5.5 14.2-13 18C8.5 30.2 3 24.6 3 16V7z"/><path d="m10 17 4 4 8-9"/></svg></span><span data-i18n="ui.brand"><span class="accent">SAFE</span></span></a>
+    <div class="top-actions"><label class="sr-only" for="language-select" data-i18n="ui.language"></label><select id="language-select" class="language-select" data-i18n-aria="ui.language"><option value="en">EN</option><option value="ru">RU</option><option value="kk">ҚАЗ</option></select><button class="icon-button" id="theme-toggle" type="button" data-i18n-aria="ui.theme"><span aria-hidden="true">☼</span></button></div>
+  </header>
+  <main id="app" class="app-shell" aria-live="polite"></main>
+  <div class="honeytrap" aria-hidden="true"><input id="website-check" type="text" tabindex="-1" autocomplete="off"></div>
+  <footer class="site-footer"><span data-i18n="ui.footer"></span><span class="footer-dot" aria-hidden="true">•</span><span data-i18n="ui.noTracking"></span></footer>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
