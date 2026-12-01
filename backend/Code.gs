@@ -25,9 +25,9 @@ function doPost(e) {
     if (props.getProperty('anon_' + hash)) return json_({status:'duplicate',message:'already_submitted'});
     const cache = CacheService.getScriptCache();
     const hourBucket = Math.floor(Date.now()/3600000);
-    const rateKey = 'rate_' + hash + '_' + hourBucket;
+    const rateKey = (checked.is_test ? 'owner_test_' : 'rate_' + hash + '_') + hourBucket;
     const recentCount = Number(cache.get(rateKey) || 0);
-    if (recentCount >= 5) return json_({status:'error',message:'rate_limited'});
+    if (recentCount >= (checked.is_test ? 20 : 5)) return json_({status:'error',message:'rate_limited'});
     const globalRateKey = 'global_posts_' + hourBucket;
     const globalCount = Number(cache.get(globalRateKey) || 0);
     if (globalCount >= 300) return json_({status:'error',message:'service_rate_limited'});
@@ -37,7 +37,7 @@ function doPost(e) {
     const row = [id,new Date(),checked.language,checked.grade,checked.hours_online,checked.main_platform,
       checked.password_habit,checked.uses_2fa,checked.public_wifi,checked.got_scam_message,
       checked.threat_score,checked.threat_level,checked.reaction_to_link,checked.self_rating,
-      checked.game_score,checked.completion_time_sec,false];
+      checked.game_score,checked.completion_time_sec,checked.is_test];
     // Keep the newest response directly below the header so it is visible first.
     const hadResponses = sheet.getLastRow() >= 2;
     sheet.insertRowAfter(1);
@@ -69,11 +69,15 @@ function doGet() {
 function validate_(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return {error:'invalid_payload'};
   const required = ['anonymous_id','honeypot','scenario_answers','language','grade','hours_online','main_platform','password_habit','uses_2fa','public_wifi','got_scam_message','threat_score','threat_level','reaction_to_link','self_rating','game_score','completion_time_sec','is_test'];
+  const allowed = required.concat('retake_key');
   if (required.some(key => !Object.prototype.hasOwnProperty.call(p,key))) return {error:'missing_field'};
-  if (Object.keys(p).some(key => !required.includes(key))) return {error:'unexpected_field'};
+  if (Object.keys(p).some(key => !allowed.includes(key))) return {error:'unexpected_field'};
   if (typeof p.anonymous_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.anonymous_id)) return {error:'invalid_anonymous_id'};
   if (typeof p.honeypot !== 'string' || p.honeypot.trim() !== '') return {error:'spam_detected'};
-  if (p.is_test !== false) return {error:'invalid_test_flag'};
+  const retakeKey = p.retake_key === undefined ? '' : p.retake_key;
+  if (typeof p.is_test !== 'boolean' || typeof retakeKey !== 'string' || retakeKey.length > 256) return {error:'invalid_test_flag'};
+  const ownerRetakeCode = PropertiesService.getScriptProperties().getProperty('owner_retake_code') || '';
+  if (p.is_test ? (!ownerRetakeCode || retakeKey !== ownerRetakeCode) : Boolean(retakeKey)) return {error:'invalid_retake_authorization'};
   for (const key of Object.keys(ALLOWED)) if (typeof p[key] !== 'string' || !ALLOWED[key].includes(p[key])) return {error:'invalid_' + key};
   if (!Array.isArray(p.scenario_answers) || p.scenario_answers.length !== 5 || p.scenario_answers.some(value => typeof value !== 'string' || !['safe','threat'].includes(value))) return {error:'invalid_scenario_answers'};
   const expectedAnswers = ['threat','threat','threat','threat','safe'];
@@ -86,7 +90,19 @@ function validate_(p) {
   if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5) return {error:'invalid_self_rating'};
   if (typeof game !== 'number' || !Number.isInteger(game) || game < 0 || game > 100000) return {error:'invalid_game_score'};
   if (typeof completion !== 'number' || !Number.isInteger(completion) || completion < 20 || completion > 86400) return {error:'invalid_completion_time'};
-  return {language:p.language,grade:p.grade,hours_online:hours,main_platform:p.main_platform,password_habit:p.password_habit,uses_2fa:p.uses_2fa,public_wifi:p.public_wifi,got_scam_message:p.got_scam_message,threat_score:threat,threat_level:expectedLevel,reaction_to_link:p.reaction_to_link,self_rating:rating,game_score:game,completion_time_sec:completion};
+  return {language:p.language,grade:p.grade,hours_online:hours,main_platform:p.main_platform,password_habit:p.password_habit,uses_2fa:p.uses_2fa,public_wifi:p.public_wifi,got_scam_message:p.got_scam_message,threat_score:threat,threat_level:expectedLevel,reaction_to_link:p.reaction_to_link,self_rating:rating,game_score:game,completion_time_sec:completion,is_test:p.is_test};
+}
+
+function createOwnerRetakeCode() {
+  const code = Utilities.getUuid().replace(/-/g,'') + Utilities.getUuid().replace(/-/g,'');
+  PropertiesService.getScriptProperties().setProperty('owner_retake_code',code);
+  console.log('Copy this private owner retake code into the survey: ' + code);
+  return 'Owner retake code created. Copy it from the execution log.';
+}
+
+function disableOwnerRetakes() {
+  PropertiesService.getScriptProperties().deleteProperty('owner_retake_code');
+  return 'Owner retakes disabled.';
 }
 
 function json_(value) {

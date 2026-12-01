@@ -21,6 +21,12 @@
 - A script lock protects the sequential `Record_ID`, duplicate check and rate counters. CacheService limits one anonymous ID to five accepted submissions per hour and the whole survey to 300 accepted submissions per hour; the salted hash is used for the per-ID key.
 - `doGet` never reads or returns survey rows. No endpoint for downloading survey data is provided.
 
+## Owner test retakes
+
+- The server accepts repeat test entries only when the request includes the owner code stored in Apps Script Script Properties. Generate it with `createOwnerRetakeCode()` and revoke it with `disableOwnerRetakes()`.
+- Test entries are marked `is_test = TRUE` and excluded from analysis formulas. The code is kept in the active browser tab's `sessionStorage`, omitted from local progress and retry storage, and never written to the sheet.
+- This code grants owner test access to anyone who has it; it does not identify a real-world person. Because the survey is anonymous, the normal one-response limit is per browser ID, not per person.
+
 ## Keep the spreadsheet private
 
 Keep the Google Sheet's sharing setting **Restricted**. Do not publish the sheet, enable “Anyone with the link” viewing, or share the `Data` tab publicly. Deploy Apps Script as **Execute as: Me** and **Who has access: Anyone** so the static survey can submit rows without granting visitors access to the spreadsheet itself. Only trusted project staff should be spreadsheet editors. The public web app can append validated responses but has no read endpoint.

@@ -1,0 +1,7 @@
+.owner-retake-tools{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.owner-retake-tools summary{color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.owner-retake-tools>p{margin:12px 0}
+.owner-retake-form{display:grid;justify-items:start;gap:10px;margin-top:12px}
+.owner-retake-form label{font-size:12px;font-weight:700;color:var(--text)}
+.owner-retake-input{width:min(100%,420px);min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);color:var(--text);font:inherit}
+.owner-retake-input:focus-visible{outline:2px solid var(--green);outline-offset:2px}

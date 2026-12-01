@@ -32,6 +32,14 @@ The server creates the `Data` sheet on first use if needed. It generates sequent
 
 Keep the Google Sheet sharing setting **Restricted**. Apps Script can run as the owner and accept anonymous submissions without making the spreadsheet public. Give spreadsheet access only to trusted project staff.
 
+## Owner test retakes
+
+The public survey allows one real response per anonymous browser ID. To repeat the survey as its owner, deploy the updated `backend/Code.gs`, then run `createOwnerRetakeCode()` from the Apps Script editor and copy the code from its execution log. In the survey, open **Owner retakes**, enter that code, and start a test run. Test responses are saved with `is_test = TRUE` and excluded from the analysis formulas.
+
+The code is stored in Apps Script Script Properties, never in this repository or the spreadsheet. The browser keeps it only in the current tab session. Run `createOwnerRetakeCode()` again to replace it, or `disableOwnerRetakes()` to revoke it. Anyone who obtains the code can create test responses, so keep it private.
+
+The survey is anonymous and cannot identify a person across devices. Regular submissions are deduplicated by browser ID; clearing site data can create a new ID. Enforcing one response per person would require account sign-in or collecting an identifier.
+
 ## Data columns
 
 Each submitted respondent is one row. New responses appear immediately below the header, so the newest is at the top and older responses shift down. `Record_ID` is the primary key and stays unique regardless of row order.

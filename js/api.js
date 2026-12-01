@@ -5,11 +5,12 @@ export function isDemo() { return new URLSearchParams(location.search).get('demo
 
 export async function submit(payload) {
   if (isDemo()) {
-    console.info('CyberSafe demo payload (not sent):', payload);
+    const demoPayload=payload.is_test?{...payload,retake_key:'[private]'}:payload;
+    console.info('CyberSafe demo payload (not sent):', demoPayload);
     return { demo: true };
   }
   if (!APPS_SCRIPT_URL) {
-    queueSubmission(payload);
+    if (!payload.is_test) queueSubmission(payload);
     throw new Error('configuration');
   }
   try {
@@ -17,23 +18,23 @@ export async function submit(payload) {
       method: 'POST', mode: 'no-cors', redirect: 'follow',
       headers: {'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)
     });
-    // Apps Script responses are opaque in no-cors mode. Keep the same payload
-    // queued until the student checks the sheet; a retry uses the same dedupe ID.
+    // Apps Script responses are opaque in no-cors mode. Queue normal responses
+    // for retry; owner test responses stay in memory to keep the access code private.
     if (response.type === 'opaque') {
-      queueSubmission(payload);
+      if (!payload.is_test) queueSubmission(payload);
       return { sent: true, confirmed: false };
     }
     if (response.ok) {
       const result = await response.json();
       if (result.status === 'ok' || result.status === 'duplicate') {
-        markSubmitted();
+        if (!payload.is_test) markSubmitted();
         return { sent: true, confirmed: true, status: result.status };
       }
       throw new Error(result.message || 'server');
     }
     throw new Error('server');
   } catch (error) {
-    queueSubmission(payload);
+    if (!payload.is_test) queueSubmission(payload);
     throw error;
   }
 }
